@@ -1,0 +1,7 @@
+# dsh-memo bundle patch: one insert over the profile tree.
+#
+# The host half owns the memo files, the HTTP routes and the send-to-session
+# call; the browser half registers the right-sidebar tab.
+- insert:
+    - id: memo
+      name: dsh-memo

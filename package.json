@@ -1,0 +1,41 @@
+{
+  "name": "dsh-memo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "会话内的 Markdown 备忘：右侧栏面板，内容存在会话工作目录的 .dsh/memo/<8位key>/ 下（index.md + assets/），支持贴图、预览、状态标签与二次确认执行。",
+  "license": "MIT",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node tools/smoke.mjs",
+    "verify": "node tools/verify.mjs"
+  },
+  "dsh": {
+    "category": "extension",
+    "displayName": "备忘",
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh": ">=0.2.2-rc.3 <0.3.0-0"
+  }
+}
