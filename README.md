@@ -40,10 +40,10 @@ dsh plugin --profile web remove dsh-memo
 
 装好后**重启 profile**（重新执行 `dsh web`）才会装载——它是 profile 组合里的一行，不是运行时热加载。
 
-本地开发时也可以直接指向工作副本：
+本地开发时也可以直接指向工作副本（路径按你 clone 下来的位置填）：
 
 ```powershell
-dsh plugin --profile web add link:F:\DeepseekHarnessLab\dsh-memo
+dsh plugin --profile web add link:<你本地的 dsh-memo 目录>
 ```
 
 改**客户端**（client.js）后刷新页面即可；改**宿主半**（index.js）需要重启 profile。
@@ -83,7 +83,7 @@ npm run verify   # 56 项预检：manifest 规则 + 真正执行一次客户端�
 1. **manifest**：`exports["./client"]` 必须解析到真实文件、`dsh.client.platform` 必须是字符串、`inject` 必须是字符串数组、`immediately` 必须缺省或布尔、patch 只 insert 一行且 id 唯一。任一条不满足，面板会**静默不出现**，所以先在这里拦。
 2. **注册**：以 harness 模块加载器的入口形状（`window.__ModuleLoader__.load({ id, factory })`）求值客户端模块，用录制用的 ctx 跑一遍 `apply()`，断言注册了 1 个 tab 类型 + 3 个槽位（tab body / tab title / 设置页签），且各自的 `key` 或 `id` 与类型 id 一致。
 3. **宿主导出**：`name` / `inject`（含 `webServer`、`sessions`）/ `apply`。
-4. **主题 token**：面板里引用的每个 `--dsw-*` 必须在 harness 的样式表里有定义——拼错一个，另一套主题下就会静默失效。设 `DSH_THEME_CSS` 指向别处可换路径；目录不存在时这项跳过。
+4. **主题 token**（可选）：把 `DSH_THEME_CSS` 指向一个 harness 检出里的 `ui-theme/src/styles`，就会逐个核对面板引用的 `--dsw-*` 是否真有定义——拼错一个，另一套主题下会静默失效。不设就跳过这一项，预检因此在任何机器上都能跑。
 
 它**不渲染 React、不截图**，所以不能替代肉眼看面板。
 

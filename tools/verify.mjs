@@ -208,10 +208,12 @@ assert.equal(typeof host.apply, 'function', 'host half must export apply()')
 // A mistyped token is invisible until someone opens the other theme: the
 // declaration is simply dropped and the element falls back to inherit.
 
-const themeCssDir = process.env.DSH_THEME_CSS
-  ?? 'E:/Private/Lab/deepseek-harness/packages/client/ui-theme/src/styles'
-let tokenNote = 'theme tokens: skipped (CSS dir absent)'
-if (existsSync(themeCssDir)) {
+// Opt-in: point DSH_THEME_CSS at a harness checkout's ui-theme styles to check
+// the panel's tokens against it. Without it the check is skipped, so the suite
+// stays runnable on any machine (and no local path is baked in).
+const themeCssDir = process.env.DSH_THEME_CSS ?? ''
+let tokenNote = 'theme tokens: skipped (set DSH_THEME_CSS to check)'
+if (themeCssDir !== '' && existsSync(themeCssDir)) {
   const clientSource = readFileSync(clientPath, 'utf8')
   const used = [...new Set([...clientSource.matchAll(/var\((--dsw-[a-z0-9-]+)/g)].map((match) => match[1]))]
   const css = readdirSync(themeCssDir)
