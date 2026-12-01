@@ -447,11 +447,12 @@ export function apply(ctx) {
       text,
       assets: assetsOf(dir),
       historyCount: historyFiles(dir).length,
-      // Newest first: the panel's version picker reads this list.
+      // Newest first: the panel's version list reads this ordering directly.
       history: listHistory(dir).map((entry) => ({
         name: entry.name,
         seq: entry.seq,
         stamp: entry.stamp,
+        chars: entry.text.length,
       })),
     }
   }
@@ -509,14 +510,13 @@ export function apply(ctx) {
     // sorted by it, so opening and closing a memo would otherwise reorder the
     // panel as if it had been edited. Skip the write entirely.
     if (!changed) return readMemo(sessionId, key)
-    // Snapshot the version being replaced, but only on an explicit "leaving the
-    // editor with changes" save: an auto-save tick must not mint a version.
-    if (options !== null && typeof options === 'object' && options.backup === true) {
-      try {
-        writeHistory(dir, previous, readSettings().historyLimit)
-      } catch {
-        // History is best-effort; never block the save on it.
-      }
+    // Snapshot every replaced version; `historyLimit` is the only gate (0 turns
+    // it off). Keying this to "left the editor" meant a memo edited in one
+    // sitting never accumulated a single version.
+    try {
+      writeHistory(dir, previous, readSettings().historyLimit)
+    } catch {
+      // History is best-effort; never block the save on it.
     }
     writeFileAtomic(textFile, text, 0o600)
     const meta = readMeta(dir, key)

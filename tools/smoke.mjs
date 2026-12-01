@@ -317,27 +317,29 @@ const png = Buffer.from(
 
   await api({ op: 'save', key: memoKey, text: 'v1' })
   const afterV1 = await call('/dsh-memo/api', { query: { sessionId, op: 'get', key: memoKey } })
-  assert.equal(afterV1.json().memo.historyCount, 0) // nothing to back up yet
+  assert.equal(afterV1.json().memo.historyCount, 0) // first write replaces nothing
 
-  // An auto-save tick must NOT mint a version: only an explicit
-  // "left the editor with changes" save does (`backup: true`).
+  // Every save that changes the body snapshots the replaced version, whether it
+  // came from an auto-save tick or from leaving the editor.
   await api({ op: 'save', key: memoKey, text: 'v2' })
   await api({ op: 'save', key: memoKey, text: 'v3' })
   const afterAutosave = await call('/dsh-memo/api', { query: { sessionId, op: 'get', key: memoKey } })
-  assert.equal(afterAutosave.json().memo.historyCount, 0)
+  assert.equal(afterAutosave.json().memo.historyCount, 2)
 
-  await api({ op: 'save', key: memoKey, text: 'v4', backup: true })
-  const afterV4 = await call('/dsh-memo/api', { query: { sessionId, op: 'get', key: memoKey } })
-  assert.equal(afterV4.json().memo.historyCount, 1)
-  // An unchanged backup save writes nothing either.
-  await api({ op: 'save', key: memoKey, text: 'v4', backup: true })
+  // A save with identical text writes nothing (no new version, same timestamp).
+  const beforeUnchanged = afterAutosave.json().memo.updatedAt
+  await api({ op: 'save', key: memoKey, text: 'v3' })
   const unchanged = await call('/dsh-memo/api', { query: { sessionId, op: 'get', key: memoKey } })
-  assert.equal(unchanged.json().memo.historyCount, 1)
+  assert.equal(unchanged.json().memo.historyCount, 2)
+  assert.equal(unchanged.json().memo.updatedAt, beforeUnchanged)
 
-  await api({ op: 'save', key: memoKey, text: 'v5', backup: true })
-  await api({ op: 'save', key: memoKey, text: 'v6', backup: true })
-  const afterV6 = await call('/dsh-memo/api', { query: { sessionId, op: 'get', key: memoKey } })
-  assert.equal(afterV6.json().memo.historyCount, 2)
+  await api({ op: 'save', key: memoKey, text: 'v4' })
+  const afterV4 = await call('/dsh-memo/api', { query: { sessionId, op: 'get', key: memoKey } })
+  assert.equal(afterV4.json().memo.historyCount, 2) // pruned to the limit
+
+  await api({ op: 'save', key: memoKey, text: 'v5' })
+  const afterV5 = await call('/dsh-memo/api', { query: { sessionId, op: 'get', key: memoKey } })
+  assert.equal(afterV5.json().memo.historyCount, 2)
 
   const historyDir = join(cwd, '.dsh', 'memo', memoKey, 'history')
   const files = readdirSync(historyDir).sort()
@@ -347,11 +349,16 @@ const png = Buffer.from(
   assert.ok(files.every((name) => name.endsWith('.md')), 'only markdown is backed up')
 
   // Exceeding the limit prunes the oldest.
-  await api({ op: 'save', key: memoKey, text: 'v7', backup: true })
-  const afterV7 = await call('/dsh-memo/api', { query: { sessionId, op: 'get', key: memoKey } })
-  assert.equal(afterV7.json().memo.historyCount, 2)
-  const pruned = readdirSync(historyDir).sort()
-  assert.equal(pruned[pruned.length - 1].split('.')[1], '4')
+  await api({ op: 'save', key: memoKey, text: 'v6' })
+  const afterV6 = await call('/dsh-memo/api', { query: { sessionId, op: 'get', key: memoKey } })
+  assert.equal(afterV6.json().memo.historyCount, 2)
+  const pruned = readdirSync(historyDir)
+    .sort((a, b) => Number(a.split('.')[1]) - Number(b.split('.')[1]))
+  // The limit keeps the newest two, so the survivors are consecutive end-to-end.
+  assert.equal(pruned.length, 2)
+  const seqs = pruned.map((name) => Number(name.split('.')[1]))
+  assert.deepEqual(seqs, [seqs[0], seqs[0] + 1])
+  assert.ok(seqs[1] >= 5, 'the newest version is the last one written')
 
   await api({ op: 'delete', key: memoKey })
   await api({ op: 'saveSettings', settings: { historyLimit: 0 } })

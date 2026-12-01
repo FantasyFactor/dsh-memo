@@ -64,14 +64,14 @@ window.__ModuleLoader__.load({
     const FOCUSABLE = 'button:not([disabled]), [href], textarea, input, select, [tabindex]:not([tabindex="-1"])'
 
     const CSS = {
-      root: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, fontSize: 13 },
+      root: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, fontSize: 14 },
       bar: {
         display: 'flex', alignItems: 'center', gap: 6, padding: '8px 10px',
         borderBottom: '0.5px solid var(--dsw-alias-border-l1)', flex: '0 0 auto',
       },
-      barTitle: { flex: 1, minWidth: 0, fontWeight: 600, fontSize: 13, opacity: 0.9, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      barTitle: { flex: 1, minWidth: 0, fontWeight: 600, fontSize: 14, opacity: 0.9, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
       back: {
-        font: 'inherit', fontSize: 12, cursor: 'pointer', border: 'none', background: 'transparent',
+        font: 'inherit', fontSize: 13, cursor: 'pointer', border: 'none', background: 'transparent',
         color: 'inherit', padding: '2px 4px', opacity: 0.75, whiteSpace: 'nowrap',
       },
       filters: {
@@ -79,32 +79,32 @@ window.__ModuleLoader__.load({
         borderBottom: '0.5px solid var(--dsw-alias-border-l1)',
       },
       input: {
-        font: 'inherit', fontSize: 12, padding: '3px 7px', borderRadius: 6,
+        font: 'inherit', fontSize: 13, padding: '3px 7px', borderRadius: 6,
         border: '0.5px solid var(--dsw-alias-border-l2)', background: 'transparent',
         color: 'inherit', minWidth: 0, flex: 1,
       },
       select: {
-        font: 'inherit', fontSize: 11.5, padding: '2px 4px', borderRadius: 6,
+        font: 'inherit', fontSize: 12.5, padding: '2px 4px', borderRadius: 6,
         border: '0.5px solid var(--dsw-alias-border-l2)', background: 'transparent',
         color: 'inherit', maxWidth: '46%',
       },
       btn: {
-        font: 'inherit', fontSize: 12, padding: '3px 9px', borderRadius: 6, cursor: 'pointer',
+        font: 'inherit', fontSize: 13, padding: '3px 9px', borderRadius: 6, cursor: 'pointer',
         border: '0.5px solid var(--dsw-alias-border-l2)',
         background: 'transparent', color: 'inherit', whiteSpace: 'nowrap',
       },
       btnPrimary: {
-        font: 'inherit', fontSize: 12, padding: '3px 9px', borderRadius: 6, cursor: 'pointer',
+        font: 'inherit', fontSize: 13, padding: '3px 9px', borderRadius: 6, cursor: 'pointer',
         border: '1px solid transparent', background: 'var(--dsw-alias-button-primary-fill)',
         color: 'var(--dsw-alias-label-primary-foreground)', whiteSpace: 'nowrap',
       },
       btnDanger: {
-        font: 'inherit', fontSize: 12, padding: '3px 9px', borderRadius: 6, cursor: 'pointer',
+        font: 'inherit', fontSize: 13, padding: '3px 9px', borderRadius: 6, cursor: 'pointer',
         border: '0.5px solid var(--dsw-alias-border-l2)', background: 'transparent',
         color: 'var(--dsw-alias-state-error-primary)', whiteSpace: 'nowrap',
       },
       btnIcon: {
-        font: 'inherit', fontSize: 13, lineHeight: 1, padding: '3px 6px', borderRadius: 6, cursor: 'pointer',
+        font: 'inherit', fontSize: 14, lineHeight: 1, padding: '3px 6px', borderRadius: 6, cursor: 'pointer',
         border: '0.5px solid var(--dsw-alias-border-l2)', background: 'transparent', color: 'inherit',
       },
       list: { flex: 1, overflowY: 'auto', overflowX: 'hidden', minHeight: 0 },
@@ -118,61 +118,96 @@ window.__ModuleLoader__.load({
         cursor: 'pointer', background: 'transparent',
       },
       rowInner: { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 },
-      titleLine: { display: 'flex', alignItems: 'baseline', gap: 6, minWidth: 0 },
+      titleLine: {
+        display: 'flex', alignItems: 'baseline', gap: 6, minWidth: 0, flexWrap: 'wrap',
+      },
+      // Title + key read as one phrase: "标题 (id)". The title hugs its own text
+      // (never grows), so the key sits right behind it with a single space.
+      titleGroup: { display: 'flex', alignItems: 'baseline', gap: 0, flex: '1 1 auto', minWidth: 0 },
       rowTitle: {
-        flex: 1, minWidth: 0, fontWeight: 600, fontSize: 12.5,
+        flex: '0 1 auto', minWidth: 0, fontWeight: 600, fontSize: 13.5,
         overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
       },
+      rowKey: {
+        flex: '0 0 auto', marginLeft: '0.4em', fontSize: 11, opacity: 0.45, whiteSpace: 'nowrap',
+        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+      },
       time: {
-        flex: '0 0 auto', fontSize: 10.5, opacity: 0.6, whiteSpace: 'nowrap',
+        flex: '0 0 auto', fontSize: 11, opacity: 0.55, whiteSpace: 'nowrap',
         fontVariantNumeric: 'tabular-nums',
       },
-      rowExcerpt: { fontSize: 11.5, opacity: 0.72, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflowWrap: 'anywhere' },
+      rowExcerpt: { fontSize: 12.5, opacity: 0.72, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflowWrap: 'anywhere' },
       rowMeta: { display: 'flex', alignItems: 'center', gap: 6, marginTop: 1, minWidth: 0, flexWrap: 'wrap' },
+      // The status/chips/⋯ line. No z-index here on purpose: giving every row a
+      // stacking context made each row's menu sit under the *next* row's chips.
+      rowActions: {
+        display: 'flex', alignItems: 'center', gap: 6, marginTop: 2, minWidth: 0,
+        flexWrap: 'wrap',
+      },
       chip: {
-        font: 'inherit', fontSize: 10.5, padding: '0 6px', borderRadius: 999, lineHeight: '18px',
+        font: 'inherit', fontSize: 11.5, padding: '0 6px', borderRadius: 999, lineHeight: '18px',
         fontWeight: 600, cursor: 'pointer', border: 'none', whiteSpace: 'nowrap',
       },
-      badge: { fontSize: 10.5, opacity: 0.6, whiteSpace: 'nowrap' },
-      empty: { padding: '24px 14px', opacity: 0.65, fontSize: 12, lineHeight: 1.7 },
+      badge: { fontSize: 11.5, opacity: 0.6, whiteSpace: 'nowrap' },
+      empty: { padding: '24px 14px', opacity: 0.65, fontSize: 13, lineHeight: 1.7 },
       detail: { display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 },
       detailBar: {
         display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px', flex: '0 0 auto',
         borderBottom: '0.5px solid var(--dsw-alias-border-l1)', flexWrap: 'wrap',
       },
       titleInput: {
-        margin: '8px 10px 0', font: 'inherit', fontSize: 13, fontWeight: 600,
+        margin: '8px 10px 0', font: 'inherit', fontSize: 14, fontWeight: 600,
         padding: '4px 7px', borderRadius: 6, border: '0.5px solid var(--dsw-alias-border-l2)',
         background: 'transparent', color: 'inherit', flex: '0 0 auto',
       },
       editor: {
         flex: 1, width: '100%', minHeight: 0, resize: 'none', border: 'none',
-        padding: '8px 12px 10px', font: '12.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+        padding: '8px 12px 10px', font: '13.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
         background: 'transparent', color: 'inherit', boxSizing: 'border-box',
       },
       preview: { flex: 1, overflowY: 'auto', padding: '10px 12px', minHeight: 0, lineHeight: 1.7, overflowWrap: 'anywhere' },
-      assets: {
-        flex: '0 0 auto', padding: '6px 10px', borderTop: '0.5px solid var(--dsw-alias-border-l1)',
+      assets: {        flex: '0 0 auto', padding: '6px 10px', borderTop: '0.5px solid var(--dsw-alias-border-l1)',
         display: 'flex', flexWrap: 'wrap', gap: 5, alignItems: 'center',
       },
       asset: {
-        fontSize: 10.5, padding: '1px 6px', borderRadius: 4, textDecoration: 'none', color: 'inherit',
+        fontSize: 11.5, padding: '1px 6px', borderRadius: 4, textDecoration: 'none', color: 'inherit',
         background: 'var(--dsw-alias-markdown-inline-code)', maxWidth: '100%',
         overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
       },
-      hint: { fontSize: 10.5, opacity: 0.6, padding: '2px 10px 6px', lineHeight: 1.6 },
+      hint: { fontSize: 11.5, opacity: 0.6, padding: '2px 10px 6px', lineHeight: 1.6 },
+      // The version list, docked to the right of the body while history is open.
+      historyPane: {
+        flex: '0 0 auto', width: 150, minWidth: 0, overflowY: 'auto',
+        borderLeft: '0.5px solid var(--dsw-alias-border-l1)',
+        background: 'var(--dsw-alias-bg-layer-2)', display: 'flex', flexDirection: 'column',
+      },
+      historyPaneTitle: {
+        display: 'flex', alignItems: 'center', gap: 6, padding: '4px 8px',
+        minHeight: 28, boxSizing: 'border-box',
+        fontSize: 11.5, fontWeight: 600, opacity: 0.75,
+        borderBottom: '0.5px solid var(--dsw-alias-border-l1)', flex: '0 0 auto',
+      },
+      historyRow: {
+        display: 'flex', flexDirection: 'column', gap: 1, width: '100%', boxSizing: 'border-box',
+        font: 'inherit', fontSize: 12.5, textAlign: 'left', color: 'inherit',
+        padding: '4px 8px', border: 'none', cursor: 'pointer', flex: '0 0 auto',
+      },
+      historyLine: { display: 'flex', alignItems: 'baseline', gap: 6, minWidth: 0 },
+      historyName: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      historyCount: { flex: '0 0 auto', opacity: 0.6, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
+      historyStamp: { opacity: 0.5, fontSize: 11, textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
       error: {
-        padding: '5px 10px 7px', color: 'var(--dsw-alias-state-error-primary)', fontSize: 11,
+        padding: '5px 10px 7px', color: 'var(--dsw-alias-state-error-primary)', fontSize: 12,
         display: 'flex', gap: 8, alignItems: 'flex-start',
       },
       errorClose: {
-        font: 'inherit', fontSize: 11, border: 'none', background: 'transparent',
+        font: 'inherit', fontSize: 12, border: 'none', background: 'transparent',
         color: 'inherit', cursor: 'pointer', padding: 0, opacity: 0.7, flex: '0 0 auto',
       },
       field: { display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px' },
-      fieldLabel: { flex: 1, fontSize: 12, minWidth: 0 },
+      fieldLabel: { flex: 1, fontSize: 13, minWidth: 0 },
       fieldInput: {
-        font: 'inherit', fontSize: 12, padding: '3px 7px', width: 86, borderRadius: 6,
+        font: 'inherit', fontSize: 13, padding: '3px 7px', width: 86, borderRadius: 6,
         border: '0.5px solid var(--dsw-alias-border-l2)', background: 'transparent',
         color: 'inherit', textAlign: 'right',
       },
@@ -184,7 +219,7 @@ window.__ModuleLoader__.load({
         width: '100%', maxWidth: 340, maxHeight: 'calc(100vh - 64px)', overflowY: 'auto',
         background: 'var(--dsw-alias-bg-layer-1)', color: 'inherit',
         borderRadius: 10, padding: 16, boxShadow: 'var(--dsw-elevation-panel, 0 12px 40px rgba(0,0,0,.28))',
-        fontSize: 13, lineHeight: 1.6,
+        fontSize: 14, lineHeight: 1.6,
       },
       modalBody: { opacity: 0.85, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: '45vh', overflowY: 'auto' },
       modalActions: { display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 14 },
@@ -327,7 +362,7 @@ window.__ModuleLoader__.load({
         const heading = /^\s{0,3}(#{1,6})\s+(.*)$/.exec(line)
         if (heading !== null) {
           const level = heading[1].length
-          const size = [19, 17, 15.5, 14, 13.5, 13][level - 1]
+          const size = [20, 18, 16.5, 15, 14.5, 14][level - 1]
           blocks.push(h('div', {
             key: 'b' + k++,
             style: { fontSize: size, fontWeight: 700, margin: '10px 0 4px' },
@@ -401,6 +436,15 @@ window.__ModuleLoader__.load({
       }, STATUS_ORDER.map((status) => h('option', { key: status, value: status }, STATUS[status].label)))
     }
 
+    /** `YYYYMMDDHHmmss` for a millisecond timestamp, matching backup stamps. */
+    function stampOfMs(ms) {
+      if (!ms) return ''
+      const d = new Date(ms)
+      const pad = (n) => String(n).padStart(2, '0')
+      return String(d.getFullYear()) + pad(d.getMonth() + 1) + pad(d.getDate())
+        + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds())
+    }
+
     /** `YYYYMMDDHHmmss` → `MM-DD HH:mm`. */
     function fmtStamp(stamp) {
       const value = String(stamp ?? '')
@@ -408,14 +452,13 @@ window.__ModuleLoader__.load({
       return value.slice(4, 6) + '-' + value.slice(6, 8) + ' ' + value.slice(8, 10) + ':' + value.slice(10, 12)
     }
 
+    /** Full `YYYY-MM-DD HH:mm:ss` for a millisecond timestamp. */
     function fmtTime(ms) {
       if (!ms) return ''
       const d = new Date(ms)
       const pad = (n) => String(n).padStart(2, '0')
-      const today = new Date()
-      const sameDay = d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate()
-      return sameDay ? pad(d.getHours()) + ':' + pad(d.getMinutes())
-        : (d.getMonth() + 1) + '/' + d.getDate()
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+        + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds())
     }
 
     /** Modal with Esc, an initial focus, a focus trap and single-fire confirm. */
@@ -514,8 +557,8 @@ window.__ModuleLoader__.load({
         control)
 
       return h('div', { style: { padding: '4px 2px', display: 'flex', flexDirection: 'column', gap: 2 } },
-        h('div', { style: { fontSize: 13, fontWeight: 700, marginBottom: 4 } }, '备忘'),
-        h('div', { style: { fontSize: 11.5, opacity: 0.65, marginBottom: 8 } },
+        h('div', { style: { fontSize: 14, fontWeight: 700, marginBottom: 4 } }, '备忘'),
+        h('div', { style: { fontSize: 12.5, opacity: 0.65, marginBottom: 8 } },
           '这些设置对本机所有会话、所有工作目录的备忘生效。'),
         field('自动保存', h('input', {
           type: 'checkbox',
@@ -549,9 +592,11 @@ window.__ModuleLoader__.load({
     }
 
     /** Line-level diff, enough to read a memo's two versions side by side. */
+    /** Split into lines, normalizing CRLF so a platform difference is not a diff. */
     function diffLines(before, after) {
-      const a = String(before ?? '').split('\n')
-      const b = String(after ?? '').split('\n')
+      const split = (value) => String(value ?? '').replace(/\r\n?/g, '\n').split('\n')
+      const a = split(before)
+      const b = split(after)
       const rows = []
       // LCS table: memo bodies are small enough that the simple table is fine.
       const table = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0))
@@ -581,16 +626,28 @@ window.__ModuleLoader__.load({
     }
 
     function DiffView(props) {
-      const rows = React.useMemo(() => diffLines(props.before, props.after), [props.before, props.after])
+      const usable = typeof props.before === 'string' && typeof props.after === 'string'
+      const rows = React.useMemo(
+        () => (usable ? diffLines(props.before, props.after) : []),
+        [usable, props.before, props.after],
+      )
+      // Both sides must be real text: diffing against `undefined` would report
+      // the entire memo as deleted, which reads as a genuine change.
+      if (!usable) {
+        // `flex: 1` keeps the left column occupying the row, so the fixed-width
+        // history pane stays docked to the right instead of sliding inward.
+        return h('div', { style: { ...CSS.empty, flex: 1, minWidth: 0, padding: '16px 12px' } },
+          '这一版的内容不可用，无法对比。')
+      }
       const changed = rows.filter((row) => row.kind !== 'same').length
       if (changed === 0) {
-        return h('div', { style: { ...CSS.empty, padding: '16px 12px' } }, '这一版与当前内容相同。')
+        return h('div', { style: { ...CSS.empty, flex: 1, minWidth: 0, padding: '16px 12px' } }, '这一版与当前内容相同。')
       }
       return h('div', { style: { flex: 1, overflowY: 'auto', minHeight: 0, padding: '8px 0' } },
         rows.map((row, index) => h('div', {
           key: index,
           style: {
-            font: '12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+            font: '13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
             padding: '0 10px', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
             background: row.kind === 'add'
               ? 'var(--dsw-alias-code-diff-added)'
@@ -604,37 +661,63 @@ window.__ModuleLoader__.load({
     /** A small press-menu: the trigger owns the open state, items call back. */
     function ActionMenu(props) {
       const [open, setOpen] = React.useState(false)
+      /** Viewport coordinates for the fixed-positioned menu, above or below. */
+      const [place, setPlace] = React.useState(null)
       const boxRef = React.useRef(null)
+      const triggerRef = React.useRef(null)
       React.useEffect(() => {
         if (!open) return undefined
         const onDown = (event) => {
           if (boxRef.current !== null && !boxRef.current.contains(event.target)) setOpen(false)
         }
         const onKey = (event) => { if (event.key === 'Escape') setOpen(false) }
+        // A scroll or resize moves the trigger out from under a fixed menu.
+        const onMove = () => setOpen(false)
         document.addEventListener('mousedown', onDown, true)
         document.addEventListener('keydown', onKey, true)
+        window.addEventListener('scroll', onMove, true)
+        window.addEventListener('resize', onMove)
         return () => {
           document.removeEventListener('mousedown', onDown, true)
           document.removeEventListener('keydown', onKey, true)
+          window.removeEventListener('scroll', onMove, true)
+          window.removeEventListener('resize', onMove)
         }
       }, [open])
       return h('div', { ref: boxRef, style: { position: 'relative', flex: '0 0 auto' } },
         h('button', {
+          ref: triggerRef,
           type: 'button',
           style: props.triggerStyle ?? CSS.btnIcon,
           'aria-haspopup': 'menu',
           'aria-expanded': open,
+          disabled: props.disabled === true,
           title: props.title ?? '操作',
           onClick: (event) => {
             event.stopPropagation()
-            setOpen(!open)
+            if (props.disabled === true) return
+            if (open) { setOpen(false); return }
+            if (triggerRef.current !== null) {
+              // Fixed positioning escapes the list's overflow and every row's
+              // stacking context, so no sibling row can paint over the menu.
+              const rect = triggerRef.current.getBoundingClientRect()
+              const estimated = props.items.length * 26 + 12
+              const below = window.innerHeight - rect.bottom
+              const up = below < estimated + 8 && rect.top > estimated + 8
+              setPlace({
+                right: Math.max(8, window.innerWidth - rect.right),
+                ...(up ? { bottom: window.innerHeight - rect.top + 4 } : { top: rect.bottom + 4 }),
+              })
+            }
+            setOpen(true)
           },
         }, props.label ?? '⋯'),
         open
           ? h('div', {
             role: 'menu',
             style: {
-              position: 'absolute', right: 0, top: '100%', marginTop: 4, zIndex: 20, minWidth: 120,
+              position: 'fixed', zIndex: 2147483000, minWidth: 120,
+              ...(place ?? { top: 0, right: 8 }),
               background: 'var(--dsw-alias-bg-layer-1)', borderRadius: 8, padding: 4,
               boxShadow: 'var(--dsw-elevation-panel, 0 8px 24px rgba(0,0,0,.24))',
               border: '0.5px solid var(--dsw-alias-border-l2)',
@@ -645,7 +728,7 @@ window.__ModuleLoader__.load({
             type: 'button',
             disabled: item.disabled === true,
             style: {
-              display: 'block', width: '100%', textAlign: 'left', font: 'inherit', fontSize: 12,
+              display: 'block', width: '100%', textAlign: 'left', font: 'inherit', fontSize: 13,
               padding: '5px 8px', borderRadius: 5, border: 'none', background: 'transparent',
               color: item.danger === true ? 'var(--dsw-alias-state-error-primary)' : 'inherit',
               cursor: 'pointer', whiteSpace: 'nowrap',
@@ -680,6 +763,12 @@ window.__ModuleLoader__.load({
       const [diffName, setDiffName] = React.useState('')
       const [diff, setDiff] = React.useState(null)
       const [diffLoading, setDiffLoading] = React.useState(false)
+      /** Whether the version list under the toolbar is expanded. */
+      const [historyOpen, setHistoryOpen] = React.useState(false)
+      /** A new memo being typed: no directory exists until the first save. */
+      const [composing, setComposing] = React.useState(false)
+      /** Title typed before the draft has a directory; applied on first save. */
+      const [composingTitle, setComposingTitle] = React.useState('')
       const saveTimer = React.useRef(null)
       const pendingRef = React.useRef(null)
       const current = memos.find((memo) => memo.key === openKey)
@@ -743,14 +832,41 @@ window.__ModuleLoader__.load({
         setView(memo.text && memo.text.trim() !== '' ? 'preview' : 'edit')
       }, [])
 
+      /** Turn the composing draft into a real memo, on first non-empty save. */
+      const materialize = React.useCallback(async (text) => {
+        const created = await post({ sessionId, op: 'create' })
+        if (created.ok !== true) throw new Error(created.error ?? '创建失败')
+        setMemos((list) => [created.memo, ...list])
+        setComposing(false)
+        setOpenKey(created.memo.key)
+        if (composingTitle !== '') {
+          await post({ sessionId, op: 'setTitle', key: created.memo.key, title: composingTitle })
+          setComposingTitle('')
+        }
+        const saved = await post({ sessionId, op: 'save', key: created.memo.key, text })
+        if (saved.ok !== true) throw new Error(saved.error ?? '保存失败')
+        setMemos((list) => list.map((memo) => (memo.key === created.memo.key ? saved.memo : memo)))
+        setDirty(false)
+        return saved.memo
+      }, [composingTitle, sessionId])
+
       /** Persist the draft; resolves to the saved memo, or null when refused. */
       const flushSave = React.useCallback(async (key, text, options) => {
-        if (key === '') return null
         if (saveTimer.current !== null) {
           clearTimeout(saveTimer.current)
           saveTimer.current = null
         }
         pendingRef.current = null
+        // A composing draft has no key yet: nothing to save while it stays empty.
+        if (key === '') {
+          if (text.trim() === '') return null
+          try {
+            return await materialize(text)
+          } catch (err) {
+            fail(err)
+            return null
+          }
+        }
         const backup = options !== null && typeof options === 'object' && options.backup === true
         try {
           const data = await post({ sessionId, op: 'save', key, text, backup })
@@ -766,7 +882,7 @@ window.__ModuleLoader__.load({
           fail(err)
           return null
         }
-      }, [fail, sessionId])
+      }, [fail, materialize, sessionId])
 
       const scheduleSave = React.useCallback((key, text) => {
         setDirty(true)
@@ -793,6 +909,19 @@ window.__ModuleLoader__.load({
       // edits there is nothing to save at all: writing would be a no-op the host
       // has to reject, and would touch nothing but latency.
       const backToList = React.useCallback(async (key) => {
+        // From a composing draft: an empty one is discarded, never created.
+        if (key === '') {
+          if (draft.trim() !== '') {
+            const saved = await flushSave('', draft)
+            if (saved === null) return
+          }
+          setComposing(false)
+          setOpenKey('')
+          setDraft('')
+          setTitleDraft('')
+          setDirty(false)
+          return
+        }
         if (dirty) {
           const saved = await flushSave(key, draft, { backup: true })
           if (saved === null) return
@@ -801,10 +930,16 @@ window.__ModuleLoader__.load({
         setDraft('')
         setTitleDraft('')
         setDirty(false)
-      }, [dirty, draft, flushSave])
+      }, [draft, dirty, flushSave])
 
       /** Commit the title field: empty means "go back to the derived title". */
       const commitTitle = React.useCallback(async (memo) => {
+        // A composing draft has no memo yet: its title is written with the body
+        // once the first save materializes it.
+        if (memo.key === '') {
+          setComposingTitle(titleDraft.trim())
+          return
+        }
         const typed = titleDraft.trim()
         // Empty field = keep following the derived title; write the derivation
         // itself only when it differs from what is stored.
@@ -826,6 +961,35 @@ window.__ModuleLoader__.load({
       }, [fail, sessionId, titleDraft])
 
       /** Restore a backup: the replaced body is snapshotted first. */
+      /** Load one backup's text and show it as a diff against the draft. */
+      const selectVersion = React.useCallback(async (memo, name) => {
+        if (name === '') {
+          setDiffName('')
+          setDiff(null)
+          return
+        }
+        setDiffName(name)
+        setDiff(null)
+        setDiffLoading(true)
+        try {
+          const data = await post({ sessionId, op: 'history', key: memo.key, name })
+          if (data.ok !== true) throw new Error(data.error ?? '备份读取失败')
+          // A missing body used to be read as "empty", which rendered the whole
+          // current memo as deleted plus one blank line — a plausible-looking
+          // diff that said nothing true. Refuse instead of guessing.
+          const text = data.version === undefined ? undefined : data.version.text
+          if (typeof text !== 'string') {
+            throw new Error('宿主没有返回这个备份的正文，请重启 DSH 后重试')
+          }
+          setDiff({ name, text })
+        } catch (err) {
+          fail(err)
+          setDiffName('')
+        } finally {
+          setDiffLoading(false)
+        }
+      }, [fail, sessionId])
+
       const restoreVersion = React.useCallback(async (memo, name) => {
         setBusy(true)
         try {
@@ -868,19 +1032,19 @@ window.__ModuleLoader__.load({
       }, [fail, memos, sessionId])
 
       const createMemo = React.useCallback(async () => {
-        setBusy(true)
-        try {
-          const data = await post({ sessionId, op: 'create' })
-          if (data.ok !== true) throw new Error(data.error ?? '创建失败')
-          setError('')
-          setMemos((list) => [data.memo, ...list.filter((memo) => memo.key !== data.memo.key)])
-          open(data.memo)
-        } catch (err) {
-          fail(err)
-        } finally {
-          setBusy(false)
-        }
-      }, [fail, open, sessionId])
+        // A memo with nothing in it is not worth a directory: the draft is only
+        // materialized by the first non-empty save (see `materialize`).
+        setOpenKey('')
+        setDraft('')
+        setTitleDraft('')
+        setComposingTitle('')
+        setDirty(false)
+        setView('edit')
+        setHistoryOpen(false)
+        setDiffName('')
+        setDiff(null)
+        setComposing(true)
+      }, [])
 
       const deleteMemo = React.useCallback((memo) => {
         setConfirm({
@@ -1106,151 +1270,239 @@ window.__ModuleLoader__.load({
             }, '重试')))
       }
 
+      /** What the detail view renders: the open memo, or a not-yet-saved draft. */
+      const shown = current ?? (composing
+        ? {
+          key: '',
+          title: '',
+          derivedTitle: '',
+          titleEdited: false,
+          status: 'note',
+          text: '',
+          assets: [],
+          history: [],
+          historyCount: 0,
+          sentAt: 0,
+          createdAt: 0,
+          updatedAt: 0,
+        }
+        : undefined)
+
       // ------------------------------------------------------------- detail
 
-      if (current !== undefined) {
+      if (shown !== undefined) {
+        // History mode makes the body read-only: the list is a view of older
+        // versions, and the only mutation it allows is restoring one.
+        const inHistory = historyOpen && shown.history.length > 0
+        const selected = inHistory ? shown.history.find((entry) => entry.name === diffName) : undefined
+        const readOnly = inHistory || diff !== null
+        const bodyStyle = { flex: 1, minHeight: 0, display: 'flex', minWidth: 0 }
         return h('div', { style: { ...CSS.root, ...CSS.detail } },
           h('div', { style: CSS.detailBar },
             h('button', {
               type: 'button', style: CSS.back,
-              onClick: () => { void backToList(current.key) },
+              onClick: () => { void backToList(shown.key) },
             }, '← 列表'),
             h(StatusSelect, {
-              status: current.status,
-              onChange: (status) => { void changeStatus(current.key, status) },
+              status: shown.status,
+              disabled: readOnly,
+              onChange: (status) => { void changeStatus(shown.key, status) },
             }),
-            // Version picker: choosing a backup swaps the body for a diff.
-            current.history.length > 0
-              ? h('select', {
-                style: { ...CSS.select, maxWidth: '34%' },
-                value: diffName,
-                'aria-label': '查看备份版本',
-                title: '查看某个备份与当前版本的差异',
-                onChange: (event) => {
-                  const name = event.target.value
-                  setDiffName(name)
-                  setDiff(null)
-                  if (name === '') { setDiffLoading(false); return }
-                  setDiffLoading(true)
-                  void (async () => {
-                    try {
-                      const data = await post({ sessionId, op: 'history', key: current.key, name })
-                      if (data.ok !== true) throw new Error(data.error ?? '备份读取失败')
-                      setDiff({ name, text: data.version.text })
-                    } catch (err) {
-                      fail(err)
-                      setDiffName('')
-                    } finally {
-                      setDiffLoading(false)
-                    }
-                  })()
-                },
-              },
-              h('option', { value: '' }, '当前版本'),
-              current.history.map((entry) => h('option', { key: entry.name, value: entry.name },
-                '备份 ' + entry.seq + ' · ' + fmtStamp(entry.stamp))))
-              : null,
             h('div', { style: { flex: 1, minWidth: 0 } }),
-            settings.autoSave !== true && dirty
+            settings.autoSave !== true && dirty && !readOnly
               ? h('button', {
                 type: 'button', style: CSS.btn,
-                onClick: () => { void flushSave(current.key, draft) },
+                onClick: () => { void flushSave(shown.key, draft) },
               }, '保存')
               : null,
-            // In diff mode the edit toggle becomes 恢复.
-            diff !== null
+            // History toggle lives beside 编辑/预览, not beside 执行: it is a way
+            // of reading the memo, not an action on it.
+            shown.history.length > 0
               ? h('button', {
-                type: 'button', style: CSS.btnPrimary, disabled: busy || diffLoading,
-                onClick: () => restoreVersion(current, diff.name),
-              }, '恢复')
-              : h('button', {
-                type: 'button', style: CSS.btn,
+                type: 'button',
+                style: inHistory ? CSS.btnPrimary : CSS.btn,
+                'aria-pressed': inHistory,
+                title: inHistory ? '收起历史版本' : '在右侧查看历史版本',
                 onClick: () => {
-                  // Leaving the editor is a version boundary, same as 返回列表.
-                  if (view === 'edit') {
-                    if (!dirty) { setView('preview'); return }
-                    void (async () => {
-                      const saved = await flushSave(current.key, draft, { backup: true })
-                      if (saved === null) return
-                      setView('preview')
-                    })()
-                    return
-                  }
-                  setView('edit')
+                  setHistoryOpen(!inHistory)
+                  setDiffName('')
+                  setDiff(null)
+                  if (!inHistory) setView('preview')
                 },
-              }, view === 'edit' ? '预览' : '编辑'),
+              }, '历史 ' + shown.history.length)
+              : null,
+            h('button', {
+              type: 'button', style: CSS.btn,
+              disabled: readOnly || busy,
+              onClick: () => {
+                if (view === 'edit') {
+                  if (!dirty) { setView('preview'); return }
+                  void (async () => {
+                    const saved = await flushSave(shown.key, draft)
+                    if (saved === null) return
+                    setView('preview')
+                  })()
+                  return
+                }
+                setView('edit')
+              },
+            }, view === 'edit' ? '预览' : '编辑'),
             h(ActionMenu, {
               title: '操作',
               label: '⋯',
               triggerStyle: CSS.btn,
+              disabled: current === undefined || readOnly,
               items: [
-                { key: 'send', label: busy ? '发送中…' : '执行', onSelect: () => { void sendMemo(current) } },
-                { key: 'delete', label: '删除', danger: true, onSelect: () => deleteMemo(current) },
+                {
+                  key: 'send',
+                  label: busy ? '发送中…' : '执行',
+                  disabled: readOnly,
+                  onSelect: () => { if (current !== undefined) void sendMemo(current) },
+                },
+                {
+                  key: 'delete',
+                  label: '删除',
+                  danger: true,
+                  disabled: readOnly,
+                  onSelect: () => { if (current !== undefined) deleteMemo(current) },
+                },
               ],
             })),
           h('input', {
-            style: CSS.titleInput,
+            style: { ...CSS.titleInput, ...(readOnly ? { opacity: 0.6 } : null) },
             value: titleDraft,
+            readOnly: readOnly,
             'aria-label': '标题',
-            placeholder: current.derivedTitle || '未命名',
+            placeholder: shown.derivedTitle || '未命名',
             onChange: (event) => setTitleDraft(event.target.value),
-            onBlur: () => { void commitTitle(current) },
+            onBlur: () => { if (current !== undefined && !readOnly) void commitTitle(current) },
             onKeyDown: (event) => {
               if (event.key === 'Enter') {
                 event.preventDefault()
-                void commitTitle(current)
+                if (current !== undefined && !readOnly) void commitTitle(event)
               }
             },
           }),
-          diff !== null
-            ? h(DiffView, { before: diff.text, after: draft })
-            : view === 'edit'
-            ? h('textarea', {
-              style: CSS.editor,
-              value: draft,
-              maxLength: MAX_TEXT,
-              spellCheck: false,
-              'aria-label': '备忘正文（Markdown）',
-              placeholder: '# 标题\n\n正文支持 Markdown；Ctrl+V 粘贴截图，或把文件拖进来。',
-              onChange: (event) => {
-                setDraft(event.target.value)
-                scheduleSave(current.key, event.target.value)
-              },
-              onPaste,
-              onDragOver,
-              onDrop,
-            })
-            : h('div', { style: CSS.preview },
-              draft.trim() === ''
-                ? h('div', { style: { opacity: 0.55 } }, '（还没有内容）')
-                : renderMarkdown(
+          // Content row: the body on the left, the version list docked right.
+          // The left column is its own flex child so an empty/error body can
+          // never let the fixed-width history pane drift inward.
+          h('div', { style: bodyStyle },
+            h('div', { style: { flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' } },
+            selected !== undefined && diff !== null && diff.name === selected.name
+              // The current version is the base: `−` is text only the current
+              // version has, `+` is what the backup adds back. The body comes
+              // from the fetched `diff`, not from the list entry (which carries
+              // only name/time/chars).
+              ? h(DiffView, { before: draft, after: diff.text })
+              : inHistory
+                ? h('div', { style: CSS.preview }, renderMarkdown(
                   draft,
                   (src) => {
-                    if (/^assets\//.test(src)) return assetUrl(sessionId, current.key, src)
+                    if (/^assets\//.test(src)) return assetUrl(sessionId, shown.key, src)
                     if (/^https?:\/\//i.test(src)) return src
                     return ''
                   },
                   (href) => (/^https?:\/\//i.test(href) ? href : ''),
-                )),
-          current.assets.length > 0
+                ))
+                : view === 'edit'
+                  ? h('textarea', {
+                    style: CSS.editor,
+                    value: draft,
+                    maxLength: MAX_TEXT,
+                    spellCheck: false,
+                    'aria-label': '备忘正文（Markdown）',
+                    placeholder: '# 标题\n\n正文支持 Markdown；Ctrl+V 粘贴截图，或把文件拖进来。',
+                    onChange: (event) => {
+                      setDraft(event.target.value)
+                      scheduleSave(shown.key, event.target.value)
+                    },
+                    onPaste,
+                    onDragOver,
+                    onDrop,
+                  })
+                  : h('div', { style: CSS.preview },
+                    draft.trim() === ''
+                      ? h('div', { style: { opacity: 0.55 } }, '（还没有内容）')
+                      : renderMarkdown(
+                        draft,
+                        (src) => {
+                          if (/^assets\//.test(src)) return assetUrl(sessionId, shown.key, src)
+                          if (/^https?:\/\//i.test(src)) return src
+                          return ''
+                        },
+                        (href) => (/^https?:\/\//i.test(href) ? href : ''),
+                      ))),
+            inHistory
+              ? h('div', { style: CSS.historyPane, role: 'listbox', 'aria-label': '历史版本' },
+                h('div', { style: CSS.historyPaneTitle },
+                  h('span', { style: { flex: 1 } }, '历史版本'),
+                  // Always mounted: the header keeps the restore button's height
+                  // so selecting a version never shifts the list below it.
+                  h('button', {
+                    type: 'button',
+                    style: {
+                      ...CSS.btnPrimary,
+                      ...(selected === undefined ? { visibility: 'hidden' } : null),
+                    },
+                    disabled: selected === undefined || busy || diffLoading,
+                    'aria-hidden': selected === undefined,
+                    onClick: () => {
+                      if (current !== undefined && selected !== undefined) void restoreVersion(current, selected.name)
+                    },
+                  }, '恢复')),
+                h('button', {
+                  type: 'button',
+                  role: 'option',
+                  'aria-selected': diffName === '',
+                  style: {
+                    ...CSS.historyRow,
+                    background: diffName === '' ? 'var(--dsw-alias-interactive-bg-hover)' : 'transparent',
+                  },
+                  onClick: () => { setDiffName(''); setDiff(null) },
+                },
+                h('span', { style: CSS.historyLine },
+                  h('span', { style: CSS.historyName }, '当前版本'),
+                  h('span', { style: CSS.historyCount }, draft.length + ' 字')),
+                h('span', { style: CSS.historyStamp }, shown.updatedAt ? fmtStamp(stampOfMs(shown.updatedAt)) : '')),
+                shown.history.map((entry) => h('button', {
+                  key: entry.name,
+                  type: 'button',
+                  role: 'option',
+                  'aria-selected': diffName === entry.name,
+                  style: {
+                    ...CSS.historyRow,
+                    background: diffName === entry.name ? 'var(--dsw-alias-interactive-bg-hover)' : 'transparent',
+                  },
+                  onClick: () => { void selectVersion(shown, entry.name) },
+                },
+                h('span', { style: CSS.historyLine },
+                  h('span', { style: CSS.historyName }, '备份 ' + entry.seq),
+                  h('span', { style: CSS.historyCount }, entry.chars + ' 字')),
+                h('span', { style: CSS.historyStamp }, fmtStamp(entry.stamp)))))
+              : null),
+          shown.assets.length > 0
             ? h('div', { style: CSS.assets },
-              h('span', { style: { fontSize: 10.5, opacity: 0.6 } }, '附件'),
-              current.assets.map((asset) => h('a', {
+              h('span', { style: { fontSize: 11.5, opacity: 0.6 } }, '附件'),
+              shown.assets.map((asset) => h('a', {
                 key: asset.name,
                 style: CSS.asset,
-                href: assetUrl(sessionId, current.key, asset.name),
+                href: assetUrl(sessionId, shown.key, asset.name),
                 target: '_blank',
                 rel: 'noreferrer',
                 title: asset.name + '（' + asset.sizeLabel + '）',
               }, asset.name.replace(/^assets\//, '') + ' · ' + asset.sizeLabel)))
             : null,
           h('div', { style: CSS.hint },
-            (settings.autoSave === true
-              ? '自动保存 · ' + settings.autoSaveIntervalMs + 'ms'
-              : (dirty ? '未保存（自动保存已关闭）' : '自动保存已关闭'))
-            + '　·　Ctrl+V 粘贴 / 拖入文件'
-            + (current.historyCount > 0 ? '　·　历史 ' + current.historyCount + ' 版' : '')
-            + (current.sentAt > 0 ? '　·　上次发送 ' + fmtTime(current.sentAt) : '')),
+            inHistory
+              ? (selected === undefined
+                ? '历史模式：正文只读，点一个备份在左侧与当前版本对比。'
+                : '历史模式：备份 ' + selected.seq + '（' + fmtStamp(selected.stamp) + '，' + selected.chars + ' 字）与当前版本对比中。')
+              : (settings.autoSave === true
+                ? '自动保存 · ' + settings.autoSaveIntervalMs + 'ms'
+                : (dirty ? '未保存（自动保存已关闭）' : '自动保存已关闭'))
+                + '　·　Ctrl+V 粘贴 / 拖入文件'
+                + (shown.historyCount > 0 ? '　·　历史 ' + shown.historyCount + ' 版' : '')
+                + (shown.sentAt > 0 ? '　·　上次发送 ' + fmtTime(shown.sentAt) : '')),
           errorBar,
           modal)
       }
@@ -1315,11 +1567,15 @@ window.__ModuleLoader__.load({
               },
               h('div', { style: CSS.rowInner },
                 h('div', { style: CSS.titleLine },
-                  h('div', { style: CSS.rowTitle, title: memo.title }, memo.title),
+                  // Title and key travel together and share the available width.
+                  h('div', { style: CSS.titleGroup },
+                    h('span', { style: CSS.rowTitle, title: memo.title }, memo.title),
+                    h('span', { style: CSS.rowKey }, '(' + memo.key + ')')),
                   // Its own non-shrinking cell: the old layout truncated it.
                   h('span', { style: CSS.time }, fmtTime(memo.updatedAt || memo.createdAt))),
-                memo.excerpt !== '' ? h('div', { style: CSS.rowExcerpt }, memo.excerpt) : null,
-                h('div', { style: CSS.rowMeta },
+                // Actions sit directly under the timestamp, on their own line:
+                // sharing the status row made the opened menu collide with it.
+                h('div', { style: CSS.rowActions },
                   h(StatusSelect, {
                     status: memo.status,
                     onChange: (status) => { void changeStatus(memo.key, status) },
@@ -1330,7 +1586,7 @@ window.__ModuleLoader__.load({
                   memo.historyCount > 0
                     ? h('span', { style: CSS.badge }, memo.historyCount + ' 历史')
                     : null,
-                  // Row-level actions, tucked under the timestamp.
+                  h('div', { style: { flex: 1, minWidth: 0 } }),
                   h(ActionMenu, {
                     title: '操作',
                     label: '⋯',
