@@ -807,6 +807,9 @@ window.__ModuleLoader__.load({
           setDiff(null)
           return
         }
+        // Name first, then the body: the placeholder keys off `diffName`, and
+        // clearing `diff` in the same batch avoids rendering stale content for
+        // a version that is no longer selected.
         setDiffName(name)
         setDiff(null)
         setDiffLoading(true)
@@ -1308,17 +1311,32 @@ window.__ModuleLoader__.load({
               // version has, `+` is what the backup adds back. The body comes
               // from the fetched `diff`, not from the list entry (which carries
               // only name/time/chars).
-              ? h(DiffBlock, {
-                diffs: [{
-                  // Current version is the base: `−` is text only the current
-                  // version has, `+` is what this backup brings back.
-                  path: '备份 ' + selected.seq + '（' + fmtStamp(selected.stamp) + '）',
-                  oldText: draft,
-                  newText: diff.text,
-                }],
-                labels: DIFF_LABELS,
-              })
-              : inHistory
+              ? h('div', {
+                // A scroll container of its own: DiffBlock's own root is
+                // `overflow: hidden` and only scrolls horizontally, so a long
+                // diff would otherwise run past the panel with no scrollbar.
+                style: {
+                  flex: 1, minHeight: 0, minWidth: 0,
+                  overflowY: 'auto', overflowX: 'hidden',
+                  display: 'flex', flexDirection: 'column',
+                },
+              },
+              h('div', { style: { flex: '0 0 auto', minWidth: 0 } },
+                h(DiffBlock, {
+                  diffs: [{
+                    path: '备份 ' + selected.seq + '（' + fmtStamp(selected.stamp) + '）',
+                    oldText: draft,
+                    newText: diff.text,
+                  }],
+                  labels: DIFF_LABELS,
+                })))
+              // A version is picked but its body is still arriving: show a
+              // placeholder instead of the rendered current memo, which would
+              // flash the whole document between the click and the diff.
+              : selected !== undefined
+                ? h('div', { style: { ...CSS.empty, flex: 1, minWidth: 0, padding: '16px 12px' } },
+                  diffLoading ? '正在读取备份…' : '备份内容不可用。')
+                : inHistory
                 ? h('div', { style: CSS.preview }, markdown(draft, shown.key))
                 : view === 'edit'
                   ? h('textarea', {

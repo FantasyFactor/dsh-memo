@@ -19,7 +19,7 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node tools/smoke.mjs && node tools/render-smoke.mjs && node tools/markdown-check.mjs",
+    "test": "node tools/smoke.mjs && node tools/render-smoke.mjs && node tools/markdown-check.mjs && node tools/history-layout-check.mjs",
     "verify": "node tools/verify.mjs"
   },
   "dsh": {
