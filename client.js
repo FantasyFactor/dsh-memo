@@ -15,6 +15,28 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react')
     const h = React.createElement
+    // Platform module: the shell seeds it into the frozen module table, so any
+    // plugin may require it (packages/client/web/src/platform.ts).
+    const primitives = require('@deepseek-ai/dsh-client-ui-primitives')
+    const MarkdownText = primitives.MarkdownText
+    const DiffBlock = primitives.DiffBlock
+
+    /** Chrome the platform renderer asks for; the panel is Chinese-only. */
+    const CODE_TOOLBAR_LABELS = { codeLabel: '代码', wrapLabel: '换行', unwrapLabel: '不换行' }
+    const MARKDOWN_LABELS = {
+      code: { copyLabel: '复制', copiedLabel: '已复制', toolbarLabels: CODE_TOOLBAR_LABELS },
+      footnotes: '脚注',
+    }
+    /** Labels for the platform diff view. */
+    const DIFF_LABELS = {
+      ...CODE_TOOLBAR_LABELS,
+      copy: '复制',
+      copied: '已复制',
+      collapseAria: '收起',
+      expandAria: (hidden) => '展开其余 ' + hidden + ' 行',
+      collapse: '收起',
+      expand: (hidden) => '展开其余 ' + hidden + ' 行',
+    }
 
     // ------------------------------------------------------------ constants
 
@@ -293,129 +315,6 @@ window.__ModuleLoader__.load({
       return err instanceof Error ? err.message : String(err)
     }
 
-    // ------------------------------------------------------ minimal Markdown
-
-    const INLINE = /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|__([^_]+)__|\*([^*\n]+)\*|_([^_\n]+)_|`([^`]+)`|~~([^~]+)~~/g
-
-    function inline(text, ctx, keyPrefix) {
-      const out = []
-      let last = 0
-      let match
-      INLINE.lastIndex = 0
-      while ((match = INLINE.exec(text)) !== null) {
-        if (match.index > last) out.push(text.slice(last, match.index))
-        const key = keyPrefix + ':' + match.index
-        if (match[2] !== undefined) {
-          const src = ctx.image(match[2])
-          out.push(src === ''
-            ? h('span', { key, style: { opacity: 0.6 } }, '[' + (match[1] || '图片') + ']')
-            : h('img', {
-              key, src, alt: match[1] ?? '',
-              style: { maxWidth: '100%', borderRadius: 6, display: 'block', margin: '6px 0' },
-            }))
-        } else if (match[4] !== undefined) {
-          out.push(h('a', {
-            key, href: ctx.link(match[4]), target: '_blank', rel: 'noreferrer',
-            style: { color: 'var(--dsw-alias-link)', textDecoration: 'underline' },
-          }, match[3]))
-        } else if (match[5] !== undefined || match[6] !== undefined) {
-          out.push(h('strong', { key }, match[5] ?? match[6]))
-        } else if (match[7] !== undefined || match[8] !== undefined) {
-          out.push(h('em', { key }, match[7] ?? match[8]))
-        } else if (match[9] !== undefined) {
-          out.push(h('code', {
-            key, style: { fontFamily: 'ui-monospace, monospace', fontSize: '0.92em', background: 'var(--dsw-alias-markdown-inline-code)', padding: '1px 4px', borderRadius: 4 },
-          }, match[9]))
-        } else if (match[10] !== undefined) {
-          out.push(h('del', { key }, match[10]))
-        }
-        last = match.index + match[0].length
-      }
-      if (last < text.length) out.push(text.slice(last))
-      return out
-    }
-
-    function renderMarkdown(text, image, link) {
-      const ctx = { image, link }
-      const blocks = []
-      const lines = String(text ?? '').split('\n')
-      let i = 0
-      let k = 0
-      while (i < lines.length) {
-        const line = lines[i]
-        if (/^\s*$/.test(line)) { i++; continue }
-        const fence = /^\s*(`{3,}|~{3,})\s*(\S*)\s*$/.exec(line)
-        if (fence !== null) {
-          const marker = fence[1][0]
-          const body = []
-          i++
-          while (i < lines.length && !new RegExp('^\\s*' + marker + '{3,}\\s*$').test(lines[i])) {
-            body.push(lines[i])
-            i++
-          }
-          i++
-          blocks.push(h('pre', {
-            key: 'b' + k++, style: { background: 'var(--dsw-alias-markdown-code-block)', padding: '8px 10px', borderRadius: 6, overflowX: 'auto', fontSize: '12px', lineHeight: 1.55 },
-          }, h('code', null, body.join('\n'))))
-          continue
-        }
-        const heading = /^\s{0,3}(#{1,6})\s+(.*)$/.exec(line)
-        if (heading !== null) {
-          const level = heading[1].length
-          const size = [20, 18, 16.5, 15, 14.5, 14][level - 1]
-          blocks.push(h('div', {
-            key: 'b' + k++,
-            style: { fontSize: size, fontWeight: 700, margin: '10px 0 4px' },
-          }, inline(heading[2], ctx, 'h' + k)))
-          i++
-          continue
-        }
-        if (/^\s{0,3}([-*_])\s*(\1\s*){2,}$/.test(line)) {
-          blocks.push(h('hr', { key: 'b' + k++, style: { border: 'none', borderTop: '0.5px solid var(--dsw-alias-border-l2)', margin: '10px 0' } }))
-          i++
-          continue
-        }
-        if (/^\s{0,3}>/.test(line)) {
-          const body = []
-          while (i < lines.length && /^\s{0,3}>/.test(lines[i])) {
-            body.push(lines[i].replace(/^\s{0,3}>\s?/, ''))
-            i++
-          }
-          blocks.push(h('blockquote', {
-            key: 'b' + k++,
-            style: { margin: '8px 0', padding: '2px 10px', borderLeft: '3px solid var(--dsw-alias-border-l4)', opacity: 0.85 },
-          }, renderMarkdown(body.join('\n'), image, link)))
-          continue
-        }
-        if (/^\s{0,3}([-*+]|\d+[.)])\s+/.test(line)) {
-          const ordered = /^\s{0,3}\d+[.)]\s+/.test(line)
-          const items = []
-          while (i < lines.length && /^\s{0,3}([-*+]|\d+[.)])\s+/.test(lines[i])) {
-            items.push(lines[i].replace(/^\s{0,3}([-*+]|\d+[.)])\s+/, ''))
-            i++
-          }
-          const listKey = 'b' + k++
-          blocks.push(h(ordered ? 'ol' : 'ul', {
-            key: listKey, style: { margin: '6px 0', paddingLeft: 22 },
-          }, items.map((item, index) => h('li', { key: listKey + 'i' + index, style: { margin: '2px 0' } },
-            inline(item, ctx, listKey + 'i' + index)))))
-          continue
-        }
-        const para = []
-        while (i < lines.length && !/^\s*$/.test(lines[i])
-          && !/^\s{0,3}(#{1,6})\s+/.test(lines[i])
-          && !/^\s{0,3}>/.test(lines[i])
-          && !/^\s*(`{3,}|~{3,})/.test(lines[i])
-          && !/^\s{0,3}([-*+]|\d+[.)])\s+/.test(lines[i])) {
-          para.push(lines[i])
-          i++
-        }
-        const paraKey = 'b' + k++
-        blocks.push(h('p', { key: paraKey, style: { margin: '6px 0' } },
-          inline(para.join('\n'), ctx, paraKey)))
-      }
-      return blocks
-    }
 
     // ------------------------------------------------------------ components
 
@@ -593,70 +492,7 @@ window.__ModuleLoader__.load({
 
     /** Line-level diff, enough to read a memo's two versions side by side. */
     /** Split into lines, normalizing CRLF so a platform difference is not a diff. */
-    function diffLines(before, after) {
-      const split = (value) => String(value ?? '').replace(/\r\n?/g, '\n').split('\n')
-      const a = split(before)
-      const b = split(after)
-      const rows = []
-      // LCS table: memo bodies are small enough that the simple table is fine.
-      const table = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0))
-      for (let i = a.length - 1; i >= 0; i--) {
-        for (let j = b.length - 1; j >= 0; j--) {
-          table[i][j] = a[i] === b[j] ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1])
-        }
-      }
-      let i = 0
-      let j = 0
-      while (i < a.length && j < b.length) {
-        if (a[i] === b[j]) {
-          rows.push({ kind: 'same', text: a[i] })
-          i++
-          j++
-        } else if (table[i + 1][j] >= table[i][j + 1]) {
-          rows.push({ kind: 'del', text: a[i] })
-          i++
-        } else {
-          rows.push({ kind: 'add', text: b[j] })
-          j++
-        }
-      }
-      while (i < a.length) { rows.push({ kind: 'del', text: a[i] }); i++ }
-      while (j < b.length) { rows.push({ kind: 'add', text: b[j] }); j++ }
-      return rows
-    }
 
-    function DiffView(props) {
-      const usable = typeof props.before === 'string' && typeof props.after === 'string'
-      const rows = React.useMemo(
-        () => (usable ? diffLines(props.before, props.after) : []),
-        [usable, props.before, props.after],
-      )
-      // Both sides must be real text: diffing against `undefined` would report
-      // the entire memo as deleted, which reads as a genuine change.
-      if (!usable) {
-        // `flex: 1` keeps the left column occupying the row, so the fixed-width
-        // history pane stays docked to the right instead of sliding inward.
-        return h('div', { style: { ...CSS.empty, flex: 1, minWidth: 0, padding: '16px 12px' } },
-          '这一版的内容不可用，无法对比。')
-      }
-      const changed = rows.filter((row) => row.kind !== 'same').length
-      if (changed === 0) {
-        return h('div', { style: { ...CSS.empty, flex: 1, minWidth: 0, padding: '16px 12px' } }, '这一版与当前内容相同。')
-      }
-      return h('div', { style: { flex: 1, overflowY: 'auto', minHeight: 0, padding: '8px 0' } },
-        rows.map((row, index) => h('div', {
-          key: index,
-          style: {
-            font: '13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-            padding: '0 10px', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
-            background: row.kind === 'add'
-              ? 'var(--dsw-alias-code-diff-added)'
-              : row.kind === 'del' ? 'var(--dsw-alias-code-diff-deleted)' : 'transparent',
-            color: row.kind === 'same' ? 'inherit' : undefined,
-            opacity: row.kind === 'same' ? 0.72 : 1,
-          },
-        }, (row.kind === 'add' ? '+ ' : row.kind === 'del' ? '− ' : '  ') + row.text)))
-    }
 
     /** A small press-menu: the trigger owns the open state, items call back. */
     function ActionMenu(props) {
@@ -744,6 +580,9 @@ window.__ModuleLoader__.load({
 
     function MemoBody(props) {
       const sessionId = props.sessionId ?? (props.session && props.session.id) ?? ''
+      // `markdown()` reads the current Session for asset URLs; a render-time
+      // assignment keeps nested image resolution from threading a prop.
+      markdownSession.current = sessionId
       const [memos, setMemos] = React.useState([])
       const [settings, setSettings] = React.useState({ autoSave: true, autoSaveIntervalMs: 1000, historyLimit: 0 })
       const [openKey, setOpenKey] = React.useState('')
@@ -1171,6 +1010,82 @@ window.__ModuleLoader__.load({
         }
       }, [fail, sessionId])
 
+      /**
+       * Tab indents (Shift+Tab outdents) instead of moving focus. With a
+       * multi-line selection every touched line shifts as a block, and the
+       * selection is restored so repeated presses keep working. Editing plain
+       * Markdown, four spaces are what a nested list needs.
+       */
+      /**
+       * Tab indents (Shift+Tab outdents) instead of moving focus. A multi-line
+       * selection shifts as a block, and the selection is restored so repeated
+       * presses keep working. Four spaces suit nested Markdown lists.
+       */
+      const onEditorKeyDown = React.useCallback((event) => {
+        if (event.key !== 'Tab') return
+        const area = event.currentTarget
+        const value = String(area.value ?? '')
+        const start = area.selectionStart
+        const end = area.selectionEnd
+        const indent = '    '
+        event.preventDefault()
+
+        const lineStart = value.lastIndexOf('\n', start - 1) + 1
+        const endOfLine = (index) => {
+          const next = value.indexOf('\n', index)
+          return next === -1 ? value.length : next
+        }
+        const lineStartOf = (index) => value.lastIndexOf('\n', index - 1) + 1
+        // The block spans whole lines: from the line the selection starts on to the
+        // line it ends on. A caret sitting at a line end must not pull the next
+        // line in, and a caret at column 0 of a line belongs to that line.
+        const endsAtLineStart = end > start && end === lineStartOf(value, end)
+        const lastLineEnd = endOfLine(endsAtLineStart ? end - 1 : end)
+        // A bare caret touches only its own line; a selection spans whole lines.
+        const blockEnd = start === end ? lastLineEnd : Math.max(start, lastLineEnd)
+        const block = value.slice(lineStart, blockEnd)
+
+        let next
+        let nextStart
+        let nextEnd
+        if (!block.includes('\n')) {
+          if (!event.shiftKey) {
+            next = value.slice(0, start) + indent + value.slice(end)
+            nextStart = start + indent.length
+            nextEnd = nextStart
+          } else {
+            const removable = /^ {1,4}/.exec(block)
+            if (removable === null) return
+            const cut = removable[0].length
+            next = value.slice(0, lineStart) + block.slice(cut) + value.slice(blockEnd)
+            nextStart = Math.max(lineStart, start - cut)
+            nextEnd = Math.max(nextStart, end - cut)
+          }
+        } else {
+          const rows = block.split('\n')
+          const shifted = event.shiftKey
+            ? rows.map((row) => row.replace(/^ {1,4}/, ''))
+            : rows.map((row) => indent + row)
+          const shiftedBlock = shifted.join('\n')
+          next = value.slice(0, lineStart) + shiftedBlock + value.slice(blockEnd)
+          // Keep the selection on the shifted block: the start follows its own
+          // column, and the end sits at the block's end so another press works.
+          const firstShift = shifted[0].length - rows[0].length
+          const startColumn = start - lineStart
+          nextStart = lineStart + Math.max(0, Math.min(startColumn + firstShift, shifted[0].length))
+          const selectionWithinFirstLine = end <= endOfLine(start)
+          nextEnd = selectionWithinFirstLine ? nextStart : lineStart + shiftedBlock.length
+        }
+
+        setDraft(next)
+        scheduleSave(openKey, next)
+        // React rewrites the value after this handler, so restore the caret then.
+        requestAnimationFrame(() => {
+          area.selectionStart = nextStart
+          area.selectionEnd = nextEnd
+        })
+      }, [openKey, scheduleSave])
+
       const onPaste = React.useCallback(async (event) => {
         if (openKey === '') return
         const items = event.clipboardData && event.clipboardData.items
@@ -1393,17 +1308,18 @@ window.__ModuleLoader__.load({
               // version has, `+` is what the backup adds back. The body comes
               // from the fetched `diff`, not from the list entry (which carries
               // only name/time/chars).
-              ? h(DiffView, { before: draft, after: diff.text })
+              ? h(DiffBlock, {
+                diffs: [{
+                  // Current version is the base: `−` is text only the current
+                  // version has, `+` is what this backup brings back.
+                  path: '备份 ' + selected.seq + '（' + fmtStamp(selected.stamp) + '）',
+                  oldText: draft,
+                  newText: diff.text,
+                }],
+                labels: DIFF_LABELS,
+              })
               : inHistory
-                ? h('div', { style: CSS.preview }, renderMarkdown(
-                  draft,
-                  (src) => {
-                    if (/^assets\//.test(src)) return assetUrl(sessionId, shown.key, src)
-                    if (/^https?:\/\//i.test(src)) return src
-                    return ''
-                  },
-                  (href) => (/^https?:\/\//i.test(href) ? href : ''),
-                ))
+                ? h('div', { style: CSS.preview }, markdown(draft, shown.key))
                 : view === 'edit'
                   ? h('textarea', {
                     style: CSS.editor,
@@ -1416,6 +1332,7 @@ window.__ModuleLoader__.load({
                       setDraft(event.target.value)
                       scheduleSave(shown.key, event.target.value)
                     },
+                    onKeyDown: onEditorKeyDown,
                     onPaste,
                     onDragOver,
                     onDrop,
@@ -1423,15 +1340,7 @@ window.__ModuleLoader__.load({
                   : h('div', { style: CSS.preview },
                     draft.trim() === ''
                       ? h('div', { style: { opacity: 0.55 } }, '（还没有内容）')
-                      : renderMarkdown(
-                        draft,
-                        (src) => {
-                          if (/^assets\//.test(src)) return assetUrl(sessionId, shown.key, src)
-                          if (/^https?:\/\//i.test(src)) return src
-                          return ''
-                        },
-                        (href) => (/^https?:\/\//i.test(href) ? href : ''),
-                      ))),
+                      : markdown(draft, shown.key))),
             inHistory
               ? h('div', { style: CSS.historyPane, role: 'listbox', 'aria-label': '历史版本' },
                 h('div', { style: CSS.historyPaneTitle },
@@ -1613,6 +1522,63 @@ window.__ModuleLoader__.load({
         modal)
     }
 
+    /** Session the panel is rendering for, read by `markdown()` for asset URLs. */
+    const markdownSession = { current: '' }
+
+    /** Render one memo body with the platform Markdown renderer. */
+    function markdown(text, key) {
+      const sessionId = markdownSession.current
+      return h(MarkdownText, {
+        text: String(text ?? ''),
+        labels: MARKDOWN_LABELS,
+        variant: 'body',
+        // `assets/x.png` belongs to this memo; other paths stay inert text.
+        pathImages: {
+          resolve: (value) => {
+            if (typeof value !== 'string' || !value.startsWith('assets/')) return undefined
+            if (sessionId === '' || key === '') return undefined
+            return assetUrl(sessionId, key, value)
+          },
+        },
+      })
+    }
+
+    /**
+     * Keeps a render-time exception inside the panel. Without it a single throw
+     * unmounts the whole tab body and the tab shows nothing at all, which looks
+     * like the plugin failed to load.
+     */
+    class PanelBoundary extends React.Component {
+      constructor(props) {
+        super(props)
+        this.state = { error: null }
+      }
+
+      static getDerivedStateFromError(error) {
+        return { error }
+      }
+
+      componentDidCatch(error) {
+        // eslint-disable-next-line no-console -- the message is the only trace
+        console.error('[dsh-memo] panel render failed:', error)
+      }
+
+      render() {
+        const { error } = this.state
+        if (error === null) return this.props.children
+        return h('div', { style: CSS.root },
+          h('div', { role: 'alert', style: CSS.error },
+            h('span', { style: { flex: 1 } },
+              '备忘面板渲染出错：' + (error instanceof Error ? error.message : String(error)))),
+          h('div', { style: { padding: '0 10px 10px' } },
+            h('button', {
+              type: 'button',
+              style: CSS.btn,
+              onClick: () => this.setState({ error: null }),
+            }, '重试')))
+      }
+    }
+
     function MemoTitle() {
       return '备忘'
     }
@@ -1671,7 +1637,8 @@ window.__ModuleLoader__.load({
 
         ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register(
           { name: 'sidebar.right.pane.tab', key: TAB_ID },
-          (props) => h('div', { 'data-dsh-memo': 'panel', style: { height: '100%' } }, h(MemoBody, props)),
+          (props) => h('div', { 'data-dsh-memo': 'panel', style: { height: '100%' } },
+            h(PanelBoundary, null, h(MemoBody, props))),
         )), 'dsh-memo: tab body')
 
         ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register(

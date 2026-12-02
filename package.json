@@ -19,7 +19,7 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node tools/smoke.mjs",
+    "test": "node tools/smoke.mjs && node tools/render-smoke.mjs && node tools/markdown-check.mjs",
     "verify": "node tools/verify.mjs"
   },
   "dsh": {
@@ -31,7 +31,8 @@
     "client": {
       "platform": "web",
       "inject": [
-        "@deepseek-ai/dsh-client-ui-sidebar-right"
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-primitives"
       ]
     }
   },

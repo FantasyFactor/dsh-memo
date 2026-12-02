@@ -91,8 +91,14 @@ globalThis.document = {
 const reactStub = {
   createElement: () => null,
   memo: (fn) => fn,
+  // Class components (the panel's error boundary) extend this at module scope.
+  Component: class {
+    constructor(props) { this.props = props; this.state = {} }
+    setState() {}
+  },
   useState: () => [undefined, () => {}],
   useEffect: () => {},
+  useLayoutEffect: () => {},
   useRef: () => ({ current: null }),
   useCallback: (fn) => fn,
   useMemo: (fn) => fn(),
@@ -110,8 +116,15 @@ assert.ok(loaded !== undefined, 'client.js must call window.__ModuleLoader__.loa
 assert.equal(loaded.id, manifest.name, 'module loader id must equal the package name')
 assert.equal(typeof loaded.factory, 'function', 'module must expose a factory')
 
+/** Platform modules the shell seeds; the panel requires these at factory time. */
+const primitivesStub = {
+  MarkdownText: function MarkdownText() { return null },
+  DiffBlock: function DiffBlock() { return null },
+}
+
 const face = loaded.factory((specifier) => {
   if (specifier === 'react') return reactStub
+  if (specifier === '@deepseek-ai/dsh-client-ui-primitives') return primitivesStub
   throw new Error('unexpected require: ' + specifier)
 })
 assert.ok(face !== null && typeof face === 'object', 'factory must return the module face')
